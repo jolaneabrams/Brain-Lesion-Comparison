@@ -1,0 +1,13 @@
+# Results made by the notebook (can be remade; contain scan data)
+results/
+
+# Scan data, never commit
+*.dcm
+*.nii
+*.nii.gz
+*.mgz
+*.IMA
+
+# macOS and editor clutter
+.DS_Store
+.ipynb_checkpoints/
