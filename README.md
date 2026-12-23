@@ -178,7 +178,7 @@ freeview -v results/samseg_inputs/FLAIR_2023.mgz results/painted_compare/painted
 ## Data and privacy
 
 - Scan files and result files are not in git. `.gitignore` excludes `results/` and every `.dcm`, `.nii`, `.nii.gz` and `.mgz` file. DICOM files usually contain personal details in their headers.
-- The **Results** section and the 3D pictures in `images/` *are* in git. They're personal medical information, so keep the repository private if you ever push it to GitHub.
+- The **Results** section and the 3D pictures in `images/` *are* in git, and this repository is public. They're shared deliberately by the person scanned.
 - This folder is on the Desktop, which syncs to iCloud ("Desktop & Documents Folders"), so `results/` is also stored in iCloud. A folder whose name ends in `.nosync` is skipped by iCloud.
 - The measurements are not a diagnosis. Interpreting them is for a radiologist or doctor.
 
