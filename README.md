@@ -46,6 +46,7 @@ Open the notebook and run all cells from the top. Every slow step skips itself w
 | 10 | **Automatically pick the largest left frontal site** and save its masks to view | seconds |
 | 11 | **Check the whole lesion was captured:** every structure it covers, edge sensitivity, brightness-only volume, with and without the part behind the ventricle | seconds |
 | 12 | **Compare hand-painted masks with SAMSEG's lesion** | under a minute |
+| 13 | **3D models of the lesion:** lesion and ventricle surfaces for each year, pictures from the side, top and front, and STL files | about a minute |
 
 ## Points that are easy to get wrong
 
@@ -136,6 +137,8 @@ The small lesions that appear in only one year are all under 100 mm³, within me
 | `GROW_LIMIT_MM` | 11 | 15 | How far beyond SAMSEG's edge the brightness check may reach |
 | `CORTEX_MARGIN_MM` | 11 | 1 | White matter rim next to the cortex that the brightness check stays out of |
 | `PAINTED` | 12 | the 2023 painted mask | Painted masks to compare, by year |
+| `SMOOTH_STEPS` | 13 | 5 | How much to smooth the 3D models (0 = blocky voxel edges) |
+| `VIEWS` | 13 | side, top, front | Camera turns for each 3D picture |
 
 ## Outputs
 
@@ -150,6 +153,7 @@ Everything goes into `results/`:
 | `site<N>_<year>.nii.gz` | The chosen lesion site's mask for each year |
 | `site<N>_<year>_bright_only.nii.gz` | Step 11's brightness-only region for each year |
 | `painted_compare/` | Painted masks on the template grid, and the colour-coded comparison |
+| `lesion3d/` | 3D models (`.surf` for Freeview, `.stl` for other 3D programs) and pictures; `lesion3d_site<N>_both_years.png` is the overview |
 | `logs/` | Logs of every slow step and of full notebook runs |
 
 ## Viewing results in Freeview
@@ -161,6 +165,12 @@ Run these from this folder (`cd ~/Desktop/GitHub/Brain_comparison`). Replace `<N
 freeview -v results/samseg_inputs/FLAIR_2023.mgz results/site<N>_2023.nii.gz:colormap=heat:opacity=0.5 \
             results/samseg_inputs/FLAIR_2026.mgz results/site<N>_2026.nii.gz:colormap=heat:opacity=0.5
 
+# 3D model, 2026: drag to rotate, scroll to zoom
+freeview -f results/subjects/me2026.long.me_base/surf/lh.pial:color=lightgray:curvature_method=off:opacity=0.15 \
+            results/lesion3d/ventricle_lh_2026.surf:color=dodgerblue:curvature_method=off \
+            results/lesion3d/lesion_site<N>_2026.surf:color=red:curvature_method=off \
+  -viewport 3d -layout 1 -hide-3d-slices
+
 # Painted vs SAMSEG, 2023 (blue = both, white = painted only, red = SAMSEG only)
 freeview -v results/samseg_inputs/FLAIR_2023.mgz results/painted_compare/painted_vs_samseg_2023.mgz:colormap=lut:opacity=0.6
 ```
@@ -168,6 +178,26 @@ freeview -v results/samseg_inputs/FLAIR_2023.mgz results/painted_compare/painted
 ## Data and privacy
 
 - Scan files and result files are not in git. `.gitignore` excludes `results/` and every `.dcm`, `.nii`, `.nii.gz` and `.mgz` file. DICOM files usually contain personal details in their headers.
-- The **Results** section of this README *is* in git. It's personal medical information, so keep the repository private if you ever push it to GitHub.
+- The **Results** section and the 3D pictures in `images/` *are* in git. They're personal medical information, so keep the repository private if you ever push it to GitHub.
 - This folder is on the Desktop, which syncs to iCloud ("Desktop & Documents Folders"), so `results/` is also stored in iCloud. A folder whose name ends in `.nosync` is skipped by iCloud.
 - The measurements are not a diagnosis. Interpreting them is for a radiologist or doctor.
+
+## 3D views of the left frontal lesion
+
+Made by step 13 in the run on 22 December 2026. Red is the lesion (site 8), blue the left lateral ventricle, grey the see-through left hemisphere.
+
+### Side view, 2023 and 2026
+
+| 2023 | 2026 |
+|---|---|
+| ![2023 side view](images/lesion3d_site8_2023_side.png) | ![2026 side view](images/lesion3d_site8_2026_side.png) |
+
+### All views
+
+![Side, top and front views for 2023 and 2026](images/lesion3d_site8_both_years.png)
+
+These pictures are copies. Step 13 writes new ones to `results/lesion3d/`, which git ignores, so after a rerun copy them here again:
+
+```bash
+cp results/lesion3d/lesion3d_site8_both_years.png results/lesion3d/lesion3d_site8_202[36]_side.png images/
+```
